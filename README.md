@@ -70,7 +70,3 @@ One or two sentences, or nothing.
 ```
 
 Times are UTC and written like the example, ending in `Z`.
-
-## Going live
-
-Not connected to chunt.org yet. How content gets there (site build, API, or both) is still open.
