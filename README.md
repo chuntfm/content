@@ -6,47 +6,96 @@ Pages and announcements for chunt.org. The site's code is in [chuntfm/0.1.9](htt
 
 Each kind of document has its own folder.
 
-    pages/           one page each
+    pages/           pages, in folders that follow the web addresses
     announcements/   one announcement each
 
-A document is either a single file or a folder:
+### Pages
 
-    pages/about.md               a page without its own files
-    pages/easycast/index.md      a page with its own files
-    pages/easycast/style.css
-    pages/easycast/setup.png
+| In this repository | Address | What it is |
+|---|---|---|
+| `pages/about.md` | chunt.org/about/ | A page |
+| `pages/izicast/index.md` and its files | chunt.org/izicast/ | A page with its own files |
+| `pages/guides/_index.md` | chunt.org/guides/ | A category page |
+| `pages/guides/setup.md` | chunt.org/guides/setup/ | A subpage |
+| `pages/guides/izicast/index.md` | chunt.org/guides/izicast/ | A subpage with its own files |
+| `pages/guides/streaming/_index.md` | chunt.org/guides/streaming/ | A category inside a category |
 
-The file or folder name is the document's name. For pages it is also the web address, so `pages/easycast/` becomes chunt.org/easycast/. Use lowercase letters, numbers and hyphens.
+- A page is a `.md` file. When it needs its own files (CSS, JS, images, also in subfolders), it becomes a folder with `index.md` and the files next to it. Such a folder holds one page only.
+- A folder with `_index.md` is a category. `_index.md` is the category's own page, and every other `.md` file and page folder in it is a subpage. Categories can hold categories.
+- Files next to `_index.md` belong to the category page, and its subpages can use them too.
+- Names use lowercase letters, numbers and hyphens. `pages/` itself holds only `.md` files and folders.
 
 ## Header
 
-Every document starts with a YAML header between two `---` lines, followed by the text in Markdown. The fields below are the ones the site knows. Any other field is allowed and kept as is.
+A document starts with a YAML header between two `---` lines, followed by the text in Markdown. The fields below are the ones the site knows. Any other field is allowed and kept as is. A page that needs none of them can leave the header out.
 
 Fields for every document type:
 
 | Field | Required | Meaning |
 |---|---|---|
-| `title` | yes | Title of the document |
+| `title` | yes, except pages that start with a `#` heading | Title of the document |
+| `published` | no | `false` keeps it off the site (a draft) |
 | `css` | no | List of CSS files to load where the document is shown |
 | `js` | no | List of JS files to load where the document is shown |
+| `tags` | no | A name or a list of names. Kept, not shown on the site yet |
 
-`css` and `js` paths are relative to the document's folder, so they need the folder form.
+Relative links, images, `css` and `js` are relative to the folder the `.md` file sits in. A page directly in `pages/` needs the folder form for `css` and `js`.
 
 ### Pages
 
 | Field | Required | Meaning |
 |---|---|---|
 | `description` | no | Short summary for search engines and link previews |
+| `listed` | no | `false` builds the page but leaves it out of listings and asks search engines not to index it. For pages shared by link |
+| `from` | no | The page exists from this time on, in UTC |
+| `until` | no | The page disappears at this time, in UTC |
+| `redirect_from` | no | An old address or a list of them, such as `old-guide` or `/guides/old/`, that forward to this page |
 
 ```markdown
 ---
-title: How to broadcast with EasyCast
-description: Set up EasyCast and go live on ChuntFM.
+description: Set up iziCast and go live on ChuntFM.
 css: [style.css]
+redirect_from: izicast-guide
 ---
 
-Text in Markdown. Images sit next to the file: ![EasyCast settings](setup.png)
+# How to broadcast with iziCast
+
+A short intro, shown under the title.
+
+## 1. Install
+
+Text of this step. Images sit next to the file: ![iziCast settings](setup.png)
+
+### Older versions
+
+A smaller heading stays inside the text of its step.
+
+## 2. Go live
+
+Text of the next step.
 ```
+
+The headings shape the page:
+
+- `#` is the page title, shown in bold in the left column of the first row, with the intro next to it. It has to be the first line of the text, and a page has only one. The browser tab uses the header's `title` if there is one, otherwise this heading. Without a `#`, the page shows the header's `title` instead.
+- Each `##` starts a new row, with its heading in the left column in capitals. Text before the first `##` is the intro under the title.
+- `###` and smaller headings stay inside the text of their row.
+
+The text follows CommonMark, the standard GitHub's preview is built on, with tables and ~~strikethrough~~. Raw HTML is allowed.
+
+#### Page JavaScript
+
+The site keeps the stream playing by swapping pages in place instead of loading them fresh. A page's `js` files therefore run every time the page is shown, also when someone comes back to it, and the browser never starts over between pages. A script should undo what it set up (timers, listeners on `window` or `document`) when the page is left:
+
+```js
+var timer = setInterval(tick, 1000);
+window.addEventListener("chunt:page-leave", function leave() {
+    clearInterval(timer);
+    window.removeEventListener("chunt:page-leave", leave);
+});
+```
+
+A page's `css` files apply only while the page is shown.
 
 ### Announcements
 
@@ -56,17 +105,25 @@ Name announcements by their start date, `YYYY-MM-DD-short-name.md`, so the folde
 |---|---|---|
 | `from` | yes | When it starts showing, in UTC |
 | `until` | no | When it stops showing, in UTC. Without it, it shows until the file is removed |
-| `link` | no | A page on chunt.org (`/easycast/`) or a full URL |
+| `link` | no | A page on chunt.org (`/izicast/`) or a full URL |
 
 ```markdown
 ---
-title: New guide on broadcasting with EasyCast
+title: New guide on broadcasting with iziCast
 from: 2026-11-20T00:00:00Z
 until: 2026-12-04T00:00:00Z
-link: /easycast/
+link: /izicast/
 ---
 
 One or two sentences, or nothing.
 ```
 
 Times are UTC and written like the example, ending in `Z`.
+
+## Publishing
+
+- `published`, `listed`, `from` and `until` in a category's `_index.md` apply to everything inside it. A subpage can be more hidden than its category, never less: a draft category hides all its subpages, and a subpage of an unlisted category stays unlisted.
+- A draft (`published: false`) is not checked, so an unfinished page cannot break the site.
+- Every other page is checked whenever chunt.org is rebuilt, also when its `from` lies in the future.
+- `from` and `until` take effect at the next rebuild of chunt.org. That is every night at 00:05 UTC, or sooner when the site is rebuilt for another reason. A page set to appear at 18:00 usually shows up at 00:05 the following night.
+- This repository is public, so drafts and scheduled pages can be read on GitHub before they are on chunt.org.
