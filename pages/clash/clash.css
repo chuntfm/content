@@ -1,0 +1,40 @@
+.clash-connect {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+}
+
+.clash-connect dt {
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.clash-table th {
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.clash-table td,
+.clash-table label {
+    white-space: nowrap;
+}
+
+.clash-live {
+    color: var(--highlight);
+}
+
+.clash-table input[type="range"] {
+    width: 6rem;
+    vertical-align: middle;
+}
+
+@media (max-width: 768px) {
+    .clash-table input[type="range"] {
+        width: 4rem;
+    }
+}
