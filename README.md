@@ -50,6 +50,11 @@ Relative links, images, `css` and `js` are relative to the folder the `.md` file
 | `from` | no | The page exists from this time on, in UTC |
 | `until` | no | The page disappears at this time, in UTC |
 | `redirect_from` | no | An old address or a list of them, such as `old-guide` or `/guides/old/`, that forward to this page |
+| `menu` | no | `true` puts the page in the site menu under its title; a word (`menu: iziCast`) puts it there under that word. Only listed pages can be in the menu |
+| `weight` | no | A number that orders pages in the menu and in category lists, lowest first. Pages with the same weight go by address |
+| `show_subpages` | no | Only in a category's `_index.md`: `true` adds a last row listing the category's pages with their titles and descriptions |
+
+Menu entries get their own ring on the menu record, right outside Schedule and Archive, in capitals, and their own column when the menu is shown as a list. When the ring gets crowded, its words shrink to fit, so short words read best.
 
 ```markdown
 ---
