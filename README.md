@@ -124,6 +124,6 @@ Times are UTC and written like the example, ending in `Z`.
 
 - `published`, `listed`, `from` and `until` in a category's `_index.md` apply to everything inside it. A subpage can be more hidden than its category, never less: a draft category hides all its subpages, and a subpage of an unlisted category stays unlisted.
 - A draft (`published: false`) is not checked, so an unfinished page cannot break the site.
-- Every other page is checked whenever chunt.org is rebuilt, also when its `from` lies in the future.
-- `from` and `until` take effect at the next rebuild of chunt.org. That is every night at 00:05 UTC, or sooner when the site is rebuilt for another reason. A page set to appear at 18:00 usually shows up at 00:05 the following night.
+- Every push to `main` rebuilds chunt.org, which takes about two minutes. Every page except drafts is checked, also when its `from` lies in the future.
+- `from` and `until` take effect at the next rebuild of chunt.org. That is every night at 00:05 UTC, or right after any push. A page set to appear at 18:00 usually shows up at 00:05 the following night, unless something is pushed in between.
 - This repository is public, so drafts and scheduled pages can be read on GitHub before they are on chunt.org.
